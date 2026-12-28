@@ -1,0 +1,119 @@
+{
+  "vlans": {
+    "POP1": {
+      "OLT 1": {
+        "PPPoE": "1100",
+        "IPoE": "1101"
+      },
+      "OLT 2": {
+        "PPPoE": "1102",
+        "IPoE": "1103"
+      }
+    },
+    "POP2": {
+      "OLT 1": {
+        "PPPoE": "1200",
+        "IPoE": "1201"
+      },
+      "OLT 2": {
+        "PPPoE": "1202",
+        "IPoE": "1203"
+      }
+    },
+    "POP3": {
+      "OLT 1": {
+        "PPPoE": "1300",
+        "IPoE": "1301",
+        "retirar_vlan_login": true
+      }
+    },
+    "POP4": {
+      "OLT 1": {
+        "PPPoE": "1400",
+        "IPoE": "1401"
+      }
+    },
+    "POP5": {
+      "OLT 1": {
+        "PPPoE": "1500",
+        "IPoE": "1501"
+      },
+      "*": {
+        "PPPoE": "1500",
+        "IPoE": "1501"
+      }
+    }
+  },
+  "perfis_por_pop": {
+    "POP1": "10",
+    "POP2": "20",
+    "POP3": "20",
+    "POP4": "20",
+    "POP5": "20"
+  },
+  "aliases_transmissor": {
+    "OLT-HUAWEI-DEMO-01": {
+      "pop": "POP1",
+      "olt": "OLT 1"
+    }
+  },
+  "ponto_transmissao_preferido": "7",
+  "potencia_rotulos_aceitos": [
+    "Regular",
+    "Adequado"
+  ],
+  "portas_acesso_remoto": {
+    "instalacao": {
+      "porta": 8443,
+      "habilitado": false
+    },
+    "troca_equipamento": {
+      "porta": 8444,
+      "habilitado": false
+    }
+  },
+  "endpoints_acao": {
+    "nova_consulta_onus": "fh_onu_nao_autorizadas_22395",
+    "autorizar_onu": "fh_onu_nao_autorizadas_22396",
+    "gravar_dispositivo": "botao_gravar_dispositivo_22408",
+    "potencia_resumo": "botao_rel_22991",
+    "ativar_contrato": "cliente_contrato_ativar_cliente",
+    "anexar_arquivo_os": "su_oss_chamado_arquivos"
+  },
+  "cooldown_nova_consulta_segundos": 30,
+  "politicas_operacionais": {
+    "onu_antiga_ausente": "inferir_ixc_confirmar",
+    "incompleta_para_fila_assistida": true,
+    "detectar_intencao_composta": true,
+    "usar_id_cliente_topo": true,
+    "limiar_ocorrencias_proposta": 2,
+    "mapa_cto_avulso_habilitado": true,
+    "gatilhos_mapa_cto": [
+      "mapa das ctos",
+      "mapa de ctos",
+      "mapa de cto",
+      "mapa cto",
+      "mapa das caixas",
+      "mapa de caixa",
+      "enviar o mapa",
+      "encaminhar um mapa",
+      "manda o mapa",
+      "mandar o mapa",
+      "/mapa"
+    ],
+    "gatilhos_troca_ont_observacao": [
+      "trocar o equipamento",
+      "trocar equipamento",
+      "troca de equipamento",
+      "trocar onu",
+      "trocar ont",
+      "troca de onu",
+      "troca de ont",
+      "piscando los",
+      "aparelho queimado",
+      "equipamento queimado",
+      "onu queimada",
+      "ont queimada"
+    ]
+  }
+}

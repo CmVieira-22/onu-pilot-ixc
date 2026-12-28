@@ -1,0 +1,102 @@
+{
+  "instalacao": {
+    "rotulo": "Instalação",
+    "habilitado": true,
+    "palavras_chave": [
+      "instalacao",
+      "instalacoes",
+      "instalado"
+    ],
+    "campos_obrigatorios": [
+      "nome",
+      "cto",
+      "porta",
+      "mac4"
+    ],
+    "campos_recomendados": [
+      "cto"
+    ],
+    "valida_contrato": true,
+    "status_contrato_liberados": [
+      "P",
+      "A"
+    ],
+    "acao": "vincular_cto",
+    "template": "{servico}\n\n{nome}\n\nCTO: {cto}\nPorta: {porta}\nMac: {mac4}\nTaxa: {taxa}"
+  },
+  "troca_equipamento": {
+    "rotulo": "Troca de equipamento",
+    "habilitado": true,
+    "palavras_chave": [
+      "troca de equipamento",
+      "troca de onu",
+      "troca onu",
+      "trocar equipamento",
+      "m equipamento",
+      "troca do equipamento"
+    ],
+    "campos_obrigatorios": [
+      "nome",
+      "mac4"
+    ],
+    "valida_contrato": false,
+    "acao": "trocar_onu",
+    "template": "{servico}\n\n{nome}\n\nInstalado: {mac4}\nRetirado: {mac4_antigo}\nCTO: {cto}\nPorta: {porta}"
+  },
+  "mudanca_endereco": {
+    "rotulo": "Mudança de endereço",
+    "habilitado": true,
+    "palavras_chave": [
+      "mudanca de endereco",
+      "mudanca endereco",
+      "m endereco",
+      "m de endereco",
+      "mudanca"
+    ],
+    "campos_obrigatorios": [
+      "nome",
+      "porta"
+    ],
+    "campos_recomendados": [
+      "cto"
+    ],
+    "valida_contrato": false,
+    "acao": "vincular_cto",
+    "template": "{servico}\n\n{nome}\n\nCTO: {cto}\nPorta: {porta}\nMac: {mac4}\nEndereço: {endereco}"
+  },
+  "troca_drop": {
+    "rotulo": "Troca de drop",
+    "habilitado": false,
+    "palavras_chave": [
+      "troca de drop",
+      "troca do drop",
+      "drop"
+    ]
+  },
+  "sem_sinal": {
+    "rotulo": "Sem sinal / VT",
+    "habilitado": false,
+    "palavras_chave": [
+      "sem sinal",
+      "vt",
+      "visita tecnica",
+      "lentidao",
+      "nao navega"
+    ]
+  },
+  "reativacao": {
+    "rotulo": "Reativação",
+    "habilitado": false,
+    "palavras_chave": [
+      "reativacao"
+    ]
+  },
+  "retirada": {
+    "rotulo": "Retirada",
+    "habilitado": false,
+    "palavras_chave": [
+      "retirada",
+      "ponto adicional"
+    ]
+  }
+}

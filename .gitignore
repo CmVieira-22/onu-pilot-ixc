@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Banco local e dados de produção
+*.db
+*.sqlite3
+data/
+
+# Arquivos sensíveis, topologia local e malhas ópticas
+.env
+rules_config.json
+learned_rules.json
+*.kml
+*.kmz
+
+# Logs
+logs/
+*.log
+
+# IDEs
+.vscode/
+.idea/
+
+# Dados pessoais / exportacoes do Telegram (LGPD) - nunca versionar
+ChatExport*/
+*.jsonl
+
+# SO
+Thumbs.db
+.DS_Store

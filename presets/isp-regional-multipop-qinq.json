@@ -1,0 +1,55 @@
+{
+  "vlans": {
+    "POP1": {
+      "OLT 1": { "PPPoE": "1100", "IPoE": "1101" },
+      "OLT 2": { "PPPoE": "1102", "IPoE": "1103" }
+    },
+    "POP2": {
+      "OLT 1": { "PPPoE": "1200", "IPoE": "1201" }
+    },
+    "POP3": {
+      "OLT 1": {
+        "PPPoE": "1300",
+        "IPoE": "1301",
+        "retirar_vlan_login": true
+      }
+    }
+  },
+  "perfis_por_pop": {
+    "POP1": "10",
+    "POP2": "20",
+    "POP3": "20"
+  },
+  "aliases_transmissor": {
+    "OLT-CORE-01": { "pop": "POP1", "olt": "OLT 1" },
+    "OLT-CORE-02": { "pop": "POP1", "olt": "OLT 2" },
+    "OLT-BORDA-NORTE": { "pop": "POP2", "olt": "OLT 1" },
+    "OLT-BNG-OPT82": { "pop": "POP3", "olt": "OLT 1" }
+  },
+  "ponto_transmissao_preferido": "1",
+  "potencia_rotulos_aceitos": [
+    "Regular",
+    "Adequado"
+  ],
+  "portas_acesso_remoto": {
+    "instalacao": { "porta": 8443, "habilitado": false },
+    "troca_equipamento": { "porta": 8444, "habilitado": false }
+  },
+  "endpoints_acao": {
+    "nova_consulta_onus": "fh_onu_nao_autorizadas_22395",
+    "autorizar_onu": "fh_onu_nao_autorizadas_22396",
+    "gravar_dispositivo": "botao_gravar_dispositivo_22408",
+    "potencia_resumo": "botao_rel_22991",
+    "ativar_contrato": "cliente_contrato_ativar_cliente",
+    "anexar_arquivo_os": "su_oss_chamado_arquivos"
+  },
+  "cooldown_nova_consulta_segundos": 30,
+  "politicas_operacionais": {
+    "onu_antiga_ausente": "inferir_ixc_confirmar",
+    "incompleta_para_fila_assistida": true,
+    "detectar_intencao_composta": true,
+    "usar_id_cliente_topo": true,
+    "limiar_ocorrencias_proposta": 2,
+    "mapa_cto_avulso_habilitado": true
+  }
+}

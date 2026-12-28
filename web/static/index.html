@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ONU Pilot IXC · Central de Autorização FTTH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e1c">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+</head>
+<body>
+<div id="app-boot-overlay" class="app-boot-overlay" role="status" aria-live="polite">
+  <div class="app-boot-card">
+    <div class="app-boot-mark" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <path d="M4 17C7.5 17 8.5 7 12 7C15.5 7 16.5 17 20 17" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="4" cy="17" r="2.2" fill="#60a5fa"/>
+        <circle cx="12" cy="7" r="2.4" fill="#34d399"/>
+        <circle cx="20" cy="17" r="2.2" fill="#38bdf8"/>
+      </svg>
+    </div>
+    <div id="app-boot-title" class="app-boot-title">ONU Pilot IXC</div>
+    <div id="app-boot-sub" class="app-boot-sub">Carregando painel operacional…</div>
+    <div class="app-boot-track" aria-hidden="true"><div class="app-boot-bar"></div></div>
+  </div>
+</div>
+
+<header class="app-header">
+  <div class="header-left">
+    <button type="button" id="btn-mobile-menu" class="btn-mobile-menu" aria-label="Abrir menu de navegação" aria-expanded="false" title="Menu de navegação">
+      <span aria-hidden="true">☰</span>
+      <span id="mob-cnt-dot" class="mob-menu-dot" hidden></span>
+    </button>
+    <div class="app-brand">
+      <span class="app-brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M4 17C7.5 17 8.5 7 12 7C15.5 7 16.5 17 20 17" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="4" cy="17" r="2.2" fill="#60a5fa"/>
+          <circle cx="12" cy="7" r="2.4" fill="#34d399"/>
+          <circle cx="20" cy="17" r="2.2" fill="#38bdf8"/>
+        </svg>
+      </span>
+      <h1>ONU Pilot · <span class="brand-long">Central </span>IXC</h1>
+    </div>
+    <div id="stats" class="header-stats"></div>
+  </div>
+
+  <div class="user-session">
+    <button type="button" id="btn-conn-drawer" class="hub-conn-pill is-ok" title="Abrir diagnóstico em tempo real de IXC, Telegram e Sync" style="cursor:pointer">
+      <span id="btn-conn-drawer-lbl">🔌 Integrações</span>
+    </button>
+    <button type="button" id="modo" class="mode-switch is-sim" role="switch" aria-checked="false" data-modo="" title="Alternar entre modo Simulação (seguro) e Gravação Real no IXC">
+      <span class="mode-switch-track" aria-hidden="true"><span class="mode-switch-thumb"></span></span>
+      <span class="mode-switch-lbl" id="modo-lbl">Simulação</span>
+    </button>
+    <span id="operador-badge" class="user-pill" title="Operador autenticado">👤 …</span>
+    <button type="button" id="btn-theme-toggle" class="btn-mini btn-ghost" title="Alternar entre tema Escuro e Claro" aria-label="Alternar tema">☀️</button>
+    <button type="button" id="btn-global-help" class="btn-mini btn-ghost" title="Ajuda desta tela e Tour Guiado (F1)">❓ <span class="hdr-btn-lbl">Ajuda</span></button>
+    <button type="button" id="btn-logout" class="btn-mini btn-ghost" title="Encerrar sessão segura">Sair</button>
+  </div>
+</header>
+
+<div class="app-shell" id="app-shell">
+<div id="mobile-sb-backdrop" class="mobile-sb-backdrop" hidden></div>
+<aside class="mod-sidebar" id="admin-module-sidebar" hidden aria-label="Navegação por domínio">
+  <div class="mod-sb-head">
+    <span class="mod-sb-lbl">NAVEGAÇÃO</span>
+    <button type="button" id="btn-sb-collapse" class="mod-sb-toggle" title="Recolher ou expandir barra lateral" aria-label="Alternar barra lateral">◀</button>
+    <button type="button" id="btn-sb-mobile-close" class="mod-sb-mobile-close" title="Fechar menu" aria-label="Fechar menu">&times;</button>
+  </div>
+
+  <div class="mod-sb-scroll">
+    <!-- Domínio 1: Principal & Operação -->
+    <div class="mod-sb-group" data-sb-group="principal">
+      <div class="mod-sb-group-lbl">Principal</div>
+      <button type="button" class="mod-btn active" data-nav-view="inicio" title="Visão Geral Executiva e Boas-vindas (Alt+0)">
+        <span class="mod-ico">🏠</span>
+        <span class="mod-txt">Visão Geral</span>
+      </button>
+      <button type="button" class="mod-btn" data-nav-view="onu" title="Central de Autorização de ONU — Fila, ADM, Grupo e Histórico (Alt+2)">
+        <span class="mod-ico">⚡</span>
+        <span class="mod-txt">Central de ONU</span>
+        <span id="sb-cnt-pend" class="pill zero sb-pend-pill" hidden>0</span>
+      </button>
+    </div>
+
+    <!-- Domínio 2: Qualidade & Relatórios -->
+    <div class="mod-sb-group" id="sb-grp-qualidade" data-sb-group="qualidade" hidden>
+      <div class="mod-sb-group-lbl">Qualidade &amp; Relatórios</div>
+      <button type="button" class="mod-btn" id="nav-tab-kpis" data-nav-view="kpis" hidden title="Dashboard Executivo de KPIs, Hotspots e Qualidade (Alt+9)">
+        <span class="mod-ico">📊</span>
+        <span class="mod-txt">KPIs Executivos</span>
+      </button>
+      <button type="button" class="mod-btn" id="nav-mod-inconformidades" data-nav-view="inconformidades" hidden title="Auditoria de Inconformidades IXC — Somente Admin e Leitura">
+        <span class="mod-ico">📑</span>
+        <span class="mod-txt">Inconformidades</span>
+        <span id="sb-cnt-inc" class="pill zero sb-pend-pill" hidden>0</span>
+      </button>
+      <button type="button" class="mod-btn" id="nav-tab-auditoria" data-nav-view="auditoria" hidden title="Trilha de Auditoria Imutável SHA-256 (Alt+5)">
+        <span class="mod-ico">🔒</span>
+        <span class="mod-txt">Auditoria SHA-256</span>
+      </button>
+    </div>
+
+    <!-- Domínio 3: Cadastros & Governança -->
+    <div class="mod-sb-group" id="sb-grp-gestao" data-sb-group="gestao" hidden>
+      <div class="mod-sb-group-lbl">Gestão &amp; Sistema</div>
+      <button type="button" class="mod-btn" id="nav-tab-colaboradores" data-nav-view="colaboradores" hidden title="Equipe de Técnicos e Vínculo Telegram (Alt+6)">
+        <span class="mod-ico">👷</span>
+        <span class="mod-txt">Equipe de Campo</span>
+      </button>
+      <button type="button" class="mod-btn" id="nav-tab-templates" data-nav-view="templates" hidden title="Modelos e Base de Conhecimento (Alt+7)">
+        <span class="mod-ico">🧩</span>
+        <span class="mod-txt">Modelos &amp; Conhecimento</span>
+      </button>
+      <button type="button" class="mod-btn" id="nav-tab-acessos" data-nav-view="acessos" hidden title="Usuários, Perfis RBAC e Sessões (Somente Admin)">
+        <span class="mod-ico">🔐</span>
+        <span class="mod-txt">Acessos</span>
+      </button>
+      <button type="button" class="mod-btn" id="nav-tab-config" data-nav-view="config" hidden title="Políticas, Integrações, LAN e Servidor (Alt+8)">
+        <span class="mod-ico">⚙️</span>
+        <span class="mod-txt">Configurações</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mod-sb-foot">
+    <span class="mod-sb-seal" id="sb-role-seal">🛡️ Perfil Autenticado</span>
+  </div>
+</aside>
+
+<div class="app-workspace">
+<section id="module-hub" class="mod-standalone-wrap" hidden></section>
+<section id="module-inconformidades" class="mod-standalone-wrap" hidden></section>
+
+<main id="module-onu-main">
+  <nav class="subtabs-bar onu-subnav-bar" id="onu-subnav" hidden aria-label="Operação Central de ONU">
+    <span class="onu-subnav-title">⚡ Central de ONU</span>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <button type="button" class="subtab-btn" data-tab="pendentes" title="Fila ativa de solicitações pendentes (Alt+2)">⚡ Fila <span id="cnt-pend" class="pill zero">0</span></button>
+    <button type="button" class="subtab-btn" data-tab="visao_adm" title="Visão ADM — Equipamentos na OLT e agenda do dia (Alt+1)">📡 Visão ADM</button>
+    <button type="button" class="subtab-btn" data-tab="grupo" title="Mensagens do grupo operacional em tempo real (Alt+3)">💬 Grupo</button>
+    <button type="button" class="subtab-btn" data-tab="historico" title="Histórico de solicitações processadas (Alt+4)">📋 Histórico</button>
+  </nav>
+  <section id="tab-inicio"></section>
+  <section id="tab-visao_adm" hidden></section>
+  <section id="tab-pendentes" hidden></section>
+  <section id="tab-grupo" hidden></section>
+  <section id="tab-historico" hidden></section>
+  <section id="tab-auditoria" hidden></section>
+  <section id="tab-colaboradores" hidden></section>
+  <section id="tab-templates" hidden></section>
+  <section id="tab-acessos" hidden></section>
+  <section id="tab-kpis" hidden></section>
+
+  <section id="tab-config" hidden>
+    <div class="module-head">
+      <div class="module-head-main">
+        <h2>⚙️ Configurações</h2>
+        <p class="module-head-sub">Políticas operacionais, malha criptografada Geo-CTO, compartilhamento LAN e controle do servidor.</p>
+      </div>
+      <div class="module-head-actions"></div>
+    </div>
+
+    <div class="subtabs-bar" id="cfg-subtabs" role="tablist" aria-label="Categorias de Configuração">
+      <button type="button" class="subtab-btn active" data-cfg-subtab="operacao">🛡️ Operação &amp; Políticas</button>
+      <button type="button" class="subtab-btn" data-cfg-subtab="integracoes">🗺️ Integrações &amp; IA</button>
+      <button type="button" class="subtab-btn" data-cfg-subtab="servidor">🖥️ Servidor, LAN &amp; GitHub</button>
+    </div>
+
+    <div id="cfg-dirty-bar" class="dirty-state-bar" hidden>
+      <span>⚠️ Existem alterações não salvas em Configurações.</span>
+    </div>
+
+    <div class="cfg-grid">
+      <!-- 1. Modo de Operação IXC -->
+      <div class="card cfg-card" data-cfg-group="operacao">
+        <div class="cfg-card-head">
+          <div>
+            <h2>🛡️ Modo de Operação no IXC</h2>
+            <p class="cfg-desc">Define se as aprovações apenas simulam os passos (Dry-Run) ou gravam diretamente no IXC e autorizam ONTs na OLT.</p>
+          </div>
+          <button type="button" id="modo-cfg" class="mode-switch is-sim" role="switch" aria-checked="false" data-modo="simulacao">
+            <span class="mode-switch-track" aria-hidden="true"><span class="mode-switch-thumb"></span></span>
+            <span class="mode-switch-lbl" id="modo-cfg-lbl">Simulação</span>
+          </button>
+        </div>
+        <div id="modo-cfg-hint" class="alert info">
+          🧪 <b>Modo Simulação ativo:</b> nenhuma alteração é enviada para o IXC. Ideal para conferência e homologação.
+        </div>
+      </div>
+
+      <!-- 2. Políticas Operacionais -->
+      <div class="card cfg-card" id="card-politicas" data-cfg-group="operacao">
+        <div class="cfg-card-head">
+          <div>
+            <h2>🛡️ Políticas Operacionais</h2>
+            <p class="cfg-desc">Ajuste o comportamento operacional em tempo real sem reiniciar o servidor (auditado em SHA-256).</p>
+          </div>
+        </div>
+
+        <div class="pol-form-grid">
+          <label class="pol-field">
+            <span class="lbl">ONU antiga ausente na mensagem</span>
+            <select id="pol-onu-antiga" class="sel-tg">
+              <option value="inferir_ixc_confirmar">Inferir do contrato IXC com confirmação</option>
+              <option value="exigir_escolha_operador">Exigir seleção manual no painel</option>
+              <option value="exigir_no_telegram">Exigir GPON antigo no Telegram</option>
+            </select>
+          </label>
+
+          <label class="pol-field pol-field-short">
+            <span class="lbl">Limiar de ocorrências p/ Proposta</span>
+            <input type="number" id="pol-limiar-proposta" min="1" max="50" step="1" value="2">
+          </label>
+
+          <label class="pol-field pol-field-short">
+            <span class="lbl">Amostra mín. Treinamento (KPIs)</span>
+            <input type="number" id="pol-min-amostra-trein" min="1" max="50" step="1" value="5" title="Mínimo de atendimentos para exibir o selo Requer Treinamento">
+          </label>
+        </div>
+
+        <div class="pol-switch-list">
+          <label class="pol-switch-item">
+            <input type="checkbox" id="pol-revisao-assistida" checked>
+            <span>Enviar mensagens incompletas para <b>Revisão Assistida</b> na Fila</span>
+          </label>
+          <label class="pol-switch-item">
+            <input type="checkbox" id="pol-intencao-composta" checked>
+            <span>Detectar intenção de troca de ONT em <b>Observações</b></span>
+          </label>
+          <label class="pol-switch-item">
+            <input type="checkbox" id="pol-id-cliente-topo" checked>
+            <span>Usar número no topo (ex.: <code>1001</code>) como <b>ID do Cliente</b></span>
+          </label>
+          <label class="pol-switch-item">
+            <input type="checkbox" id="pol-mapa-cto-ativo" checked>
+            <span>Responder pedidos de <b>Mapa de CTOs</b> por frase-gatilho no Telegram</span>
+          </label>
+        </div>
+
+        <label class="pol-field">
+          <span class="lbl">Gatilhos para Mapa de CTOs no Telegram (separados por vírgula)</span>
+          <input type="text" id="pol-gatilhos-mapa-cto" placeholder="mapa das ctos, mapa de cto, enviar o mapa, /mapa">
+        </label>
+
+        <label class="pol-field">
+          <span class="lbl">Gatilhos de troca em observação (separados por vírgula)</span>
+          <input type="text" id="pol-gatilhos-troca" placeholder="trocar o equipamento, piscando los, aparelho queimado, onu queimada">
+        </label>
+
+        <div class="cfg-actions-row">
+          <button type="button" id="btn-pol-salvar" class="act ok">💾 Salvar Políticas</button>
+          <span id="pol-feedback" class="meta">Carregando políticas ativas…</span>
+        </div>
+      </div>
+
+      <!-- 3. Motor IA da Base de Conhecimento (Isolado & Portável) -->
+      <div class="card cfg-card" id="card-kb-llm" data-cfg-group="integracoes" hidden>
+        <div class="cfg-card-head">
+          <div>
+            <h2>🧠 Motor IA da Base de Conhecimento (Isolado &amp; Portável)</h2>
+            <p class="cfg-desc">Assistente opcional dedicado apenas a sugerir regras para mensagens fora do padrão, operando em banco isolado e sem acesso operacional.</p>
+          </div>
+          <span class="kb-airgap-seal" title="Banco separado e sem credenciais do IXC">🔒 Isolado do IXC · Dados Anonimizados</span>
+        </div>
+
+        <div class="kb-status-grid">
+          <div class="kb-kv">
+            <span class="lbl">Provider Ativo</span>
+            <strong id="kb-llm-provider" class="val">Desligado (Determinístico)</strong>
+          </div>
+          <div class="kb-kv">
+            <span class="lbl">Modelo Configurado</span>
+            <span id="kb-llm-modelo" class="val">—</span>
+          </div>
+          <div class="kb-kv">
+            <span class="lbl">Banco Isolado (KB)</span>
+            <span id="kb-llm-db-path" class="val">data/knowledge_base.db</span>
+          </div>
+        </div>
+
+        <div class="cfg-actions-row">
+          <button type="button" id="btn-kb-llm-testar" class="act pri">🔌 Testar Motor KB</button>
+          <span id="cfg-kb-llm-feedback" class="meta">Configurável via <code>KB_LLM_PROVIDER=off|ollama|openai_compat</code> no <code>.env</code>.</span>
+        </div>
+      </div>
+
+      <!-- 5. Canais Telegram Homologados & Alertas Proativos (SbD Admin) -->
+      <div class="card cfg-card" id="card-tg-homologacao" data-cfg-group="integracoes" hidden>
+        <div class="cfg-card-head">
+          <div>
+            <h2>🛡️ Canais Telegram Homologados &amp; Alertas Proativos</h2>
+            <p class="cfg-desc">Envie <code>/homologar_canal</code> no grupo desejado (ou registre abaixo) e aprove como Administrador antes de ativar alertas automáticos e resumo de turno.</p>
+          </div>
+          <span class="kb-airgap-seal">🔒 Default-Deny · Auditoria SHA-256</span>
+        </div>
+
+        <div class="pol-form-grid" style="margin-bottom:10px">
+          <label class="pol-field pol-field-short">
+            <span class="lbl">Alerta CTO degradada (ativações RX ≤ -25 dBm em 24h)</span>
+            <input type="number" id="al-cto-rx-limiar" min="2" max="20" value="3">
+          </label>
+          <label class="pol-field pol-field-short">
+            <span class="lbl">Alerta SLA Fila parada (minutos)</span>
+            <input type="number" id="al-fila-sla-min" min="5" max="240" value="20">
+          </label>
+          <label class="pol-field pol-field-short">
+            <span class="lbl">Horário Resumo de Turno</span>
+            <input type="time" id="al-resumo-horario" value="18:30">
+          </label>
+        </div>
+
+        <div class="pol-switch-list" style="margin-bottom:10px">
+          <label class="pol-switch-item">
+            <input type="checkbox" id="al-proativo-ativo">
+            <span>Disparar <b>Alertas Proativos</b> de CTO / SLA nos canais homologados</span>
+          </label>
+          <label class="pol-switch-item">
+            <input type="checkbox" id="al-resumo-ativo">
+            <span>Enviar <b>Resumo Automático de Fim de Turno</b> no horário configurado</span>
+          </label>
+        </div>
+
+        <div class="cfg-actions-row" style="margin-bottom:12px">
+          <button type="button" id="btn-al-salvar" class="act ok">💾 Salvar Regras de Alerta</button>
+          <input type="text" id="tg-dest-reg-id" placeholder="Chat ID manual (ex: -100123456)" style="max-width:210px">
+          <input type="text" id="tg-dest-reg-titulo" placeholder="Nome do grupo/canal" style="max-width:210px">
+          <button type="button" id="btn-tg-dest-reg" class="btn-mini pri">+ Registrar Pendente</button>
+        </div>
+
+        <div id="tg-destinos-list"></div>
+      </div>
+
+      <!-- 4. Malha Geográfica Geo-CTO (Criptografia em Trânsito + Repouso — Admin) -->
+      <div class="card cfg-card" id="card-geo-cto" data-cfg-group="integracoes" hidden>
+        <div class="cfg-card-head">
+          <div>
+            <h2>🗺️ Malha Geográfica Geo-CTO (Telegram Nativo &amp; Criptografada)</h2>
+            <p class="cfg-desc">Importe semanalmente o arquivo <code>.kml</code> ou <code>.kmz</code> das CTOs para seleção por GPS dentro do Telegram e auditoria de fim do dia.</p>
+          </div>
+          <span class="kb-airgap-seal" id="geo-crypto-badge" title="Criptografia autenticada AES-256-GCM em trânsito e em repouso">🔒 AES-256-GCM: Trânsito + Repouso</span>
+        </div>
+
+        <div class="kb-status-grid">
+          <div class="kb-kv">
+            <span class="lbl">CTOs Ativas na Malha</span>
+            <strong id="geo-ativas-val" class="val">0</strong>
+          </div>
+          <div class="kb-kv">
+            <span class="lbl">Vinculadas ao IXC</span>
+            <span id="geo-ixc-val" class="val">0</span>
+          </div>
+          <div class="kb-kv">
+            <span class="lbl">Auditorias Pendentes</span>
+            <span id="geo-pendentes-val" class="val">0</span>
+          </div>
+        </div>
+
+        <div class="cfg-actions-row">
+          <input type="file" id="inp-geo-kml-file" accept=".kml,.kmz" hidden>
+          <button type="button" id="btn-geo-upload" class="act ok">📤 Importar KML / KMZ (Cifrado)</button>
+          <button type="button" id="btn-geo-vincular-ixc" class="act pri">🔗 Revincular IDs IXC</button>
+          <span id="cfg-geo-feedback" class="meta">Banco isolado <code>data/geo_cto.db</code> sem coordenadas em texto claro.</span>
+        </div>
+      </div>
+
+      <!-- 3a. Abrir para Rede Local (LAN) — Somente Admin -->
+      <div class="card cfg-card" id="card-lan-share" data-cfg-group="servidor" hidden>
+        <div class="cfg-card-head">
+          <div>
+            <h2>🌐 Abrir para Rede Local (LAN) <span class="kpi-admin-seal">🛡️ Somente Admin</span></h2>
+            <p class="cfg-desc">Libera ou remove o acesso de outros computadores na mesma rede local. Ao fechar, revoga a regra do firewall e encerra sessões externas.</p>
+          </div>
+          <span id="lan-status-badge" class="st PROCESSANDO">Verificando…</span>
+        </div>
+        <div class="cfg-actions-row">
+          <button type="button" id="btn-lan-toggle" class="act ok">🌐 Abrir para LAN</button>
+          <button type="button" id="btn-lan-copiar" class="act pri" hidden>📋 Copiar Link da LAN</button>
+        </div>
+        <div id="lan-info-box" class="cfg-meta-box">Detectando IP local…</div>
+      </div>
+
+      <!-- 3b. Controle do Servidor & Supervisor -->
+      <div class="card cfg-card" data-cfg-group="servidor" hidden>
+        <div class="cfg-card-head">
+          <div>
+            <h2>🖥️ Controle do Servidor &amp; Sessão</h2>
+            <p class="cfg-desc">O reinício atua apenas sobre o Worker da aplicação, mantendo o Supervisor e o Prompt de Comando abertos.</p>
+          </div>
+        </div>
+        <div class="cfg-actions-row">
+          <button type="button" id="btn-reload-srv" class="act neutral">🔄 Reiniciar Servidor</button>
+          <button type="button" id="btn-cfg-ping-tg" class="act pri" title="Testa diretamente o ping da aplicação e da Bot API do Telegram">🏓 Ping Telegram &amp; App</button>
+          <button type="button" id="btn-cfg-ping" class="act neutral" title="Testa conectividade simultânea com IXC e Telegram">📡 Testar Ambos (IXC + Telegram)</button>
+          <button type="button" id="btn-logout-all" class="act bad">🚪 Encerrar Todas as Sessões</button>
+        </div>
+        <div id="cfg-conn-summary" class="conn-pills-row" style="margin-top:12px"></div>
+      </div>
+
+      <!-- 3c. Atualizações & Sincronização GitHub -->
+      <div class="card cfg-card" data-cfg-group="servidor" hidden>
+        <div class="cfg-card-head">
+          <div>
+            <h2>🔄 Atualização &amp; Repositório GitHub</h2>
+            <p class="cfg-desc">Sincronize alterações com o repositório Git (<code>.env</code> e banco SQLite permanecem protegidos localmente) ou aplique upgrade com backup.</p>
+          </div>
+          <span id="build-badge" class="user-pill" title="Versão / build atual em execução">📦 …</span>
+        </div>
+
+        <div class="cfg-sync-row">
+          <div class="sync-combo-wrap">
+            <select id="sel-atualizacao" class="sync-select" aria-label="Checar atualização">
+              <option value="checar">Checar atualização</option>
+              <option value="git">Sincronizar GitHub (Enviar / Receber)</option>
+              <option value="upgrade_local">Upgrade local (Backup + Migração)</option>
+            </select>
+            <button type="button" id="btn-sync-salvar" class="btn-mini ok">💾 Salvar</button>
+            <span id="sync-actions-group" class="sync-actions-group" hidden>
+              <button type="button" id="btn-git-enviar" class="btn-mini pri" title="Salvar alterações locais e enviar para o repositório GitHub (git push)">⬆️ Enviar</button>
+              <button type="button" id="btn-git-receber" class="btn-mini ok" title="Receber atualizações do GitHub e aplicar upgrade (git pull)">⬇️ Receber</button>
+            </span>
+          </div>
+        </div>
+        <div id="cfg-git-feedback" class="cfg-meta-box">Clique em <b>💾 Salvar</b> para consultar o status do repositório ou executar upgrade local.</div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="activity-dock" class="activity-dock" hidden aria-live="polite" aria-label="Processos em execução"></div>
+<div id="conn-alert-popup" class="conn-popup" hidden role="alert" aria-live="assertive"></div>
+<div id="modal-container"></div>
+<div id="help-drawer-root"></div>
+<div id="tour-root"></div>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/tutorial.js"></script>
+<script src="/static/inconformidades.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  onu-pilot-ixc:
+    build: .
+    container_name: onu_pilot_ixc
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DASHBOARD_HOST: "0.0.0.0"
+      RULES_CONFIG_PATH: "/app/data/rules_config.json"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+      - ./services_config.json:/app/services_config.json
